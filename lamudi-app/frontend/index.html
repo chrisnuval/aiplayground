@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lamudi Pampanga Properties</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .card-hover { transition: box-shadow 0.2s, transform 0.2s; }
+    .card-hover:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.12); transform: translateY(-2px); }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-green-700 text-white py-6 px-8 shadow-md">
+    <h1 class="text-3xl font-bold">🏠 Lamudi Pampanga Properties</h1>
+    <p class="text-green-200 mt-1">Browse and filter house &amp; lot listings scraped from Lamudi.com.ph</p>
+  </header>
+
+  <!-- Stats Bar -->
+  <section class="bg-white shadow px-8 py-4">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="text-center">
+        <p class="text-xs text-gray-500 uppercase tracking-wide">Total Listings</p>
+        <p id="stat-total" class="text-2xl font-bold text-green-700">—</p>
+      </div>
+      <div class="text-center">
+        <p class="text-xs text-gray-500 uppercase tracking-wide">Avg Price</p>
+        <p id="stat-avg-price" class="text-2xl font-bold text-green-700">—</p>
+      </div>
+      <div class="text-center">
+        <p class="text-xs text-gray-500 uppercase tracking-wide">Avg Lot Area</p>
+        <p id="stat-avg-lot" class="text-2xl font-bold text-green-700">—</p>
+      </div>
+      <div class="text-center">
+        <p class="text-xs text-gray-500 uppercase tracking-wide">Avg Price/sqm</p>
+        <p id="stat-avg-ppsm" class="text-2xl font-bold text-green-700">—</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Layout -->
+  <main class="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row gap-6">
+
+    <!-- Sidebar Filters -->
+    <aside class="w-full md:w-72 flex-shrink-0">
+      <div class="bg-white rounded-xl shadow p-5 sticky top-4">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">🔍 Filters</h2>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-sm text-gray-600 mb-1">Min Price (₱)</label>
+            <input id="f-min-price" type="number" min="0" placeholder="e.g. 1000000"
+              class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400" />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-600 mb-1">Max Price (₱)</label>
+            <input id="f-max-price" type="number" min="0" placeholder="e.g. 10000000"
+              class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400" />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-600 mb-1">Min Lot Area (sqm)</label>
+            <input id="f-min-lot" type="number" min="0" placeholder="e.g. 100"
+              class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400" />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-600 mb-1">Bedrooms</label>
+            <select id="f-bedrooms" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
+              <option value="">Any</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5+</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm text-gray-600 mb-1">Bathrooms</label>
+            <select id="f-bathrooms" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
+              <option value="">Any</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4+</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="f-garage" type="checkbox" class="w-4 h-4 accent-green-600" />
+            <label for="f-garage" class="text-sm text-gray-600">Has Garage / Parking</label>
+          </div>
+          <div>
+            <label class="block text-sm text-gray-600 mb-1">Sort By</label>
+            <select id="f-sort" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
+              <option value="price">Price</option>
+              <option value="lot_area_sqm">Lot Area</option>
+              <option value="price_per_sqm">Price / sqm</option>
+              <option value="bedrooms">Bedrooms</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm text-gray-600 mb-1">Order</label>
+            <select id="f-order" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-5 flex gap-2">
+          <button id="btn-apply"
+            class="flex-1 bg-green-700 text-white rounded-lg py-2 text-sm font-semibold hover:bg-green-800 transition">
+            Apply Filters
+          </button>
+          <button id="btn-reset"
+            class="flex-1 bg-gray-200 text-gray-700 rounded-lg py-2 text-sm font-semibold hover:bg-gray-300 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Listings Area -->
+    <section class="flex-1">
+
+      <!-- Loading spinner -->
+      <div id="loading" class="hidden flex justify-center items-center py-16">
+        <div class="w-10 h-10 border-4 border-green-600 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+
+      <!-- Error message -->
+      <div id="error-msg" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 mb-4"></div>
+
+      <!-- Listings grid -->
+      <div id="listings-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+      <!-- Empty state -->
+      <div id="empty-state" class="hidden text-center py-16 text-gray-400">
+        <p class="text-5xl mb-4">🏚️</p>
+        <p class="text-lg font-medium">No listings found</p>
+        <p class="text-sm mt-1">Try adjusting your filters</p>
+      </div>
+
+      <!-- Pagination -->
+      <div id="pagination" class="hidden mt-8 flex items-center justify-center gap-4">
+        <button id="btn-prev"
+          class="px-5 py-2 bg-white border rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed">
+          ← Previous
+        </button>
+        <span id="page-info" class="text-sm text-gray-600"></span>
+        <button id="btn-next"
+          class="px-5 py-2 bg-white border rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed">
+          Next →
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PAGE_SIZE = 20;
+    let currentPage = 1;
+    let totalPages = 1;
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+    function formatPeso(val) {
+      if (val == null) return 'N/A';
+      return '₱\u00a0' + Number(val).toLocaleString('en-PH', { maximumFractionDigits: 0 });
+    }
+    function formatSqm(val) {
+      if (val == null) return 'N/A';
+      return Number(val).toLocaleString('en-PH', { maximumFractionDigits: 1 }) + ' sqm';
+    }
+    function nullable(val, suffix = '') {
+      return val != null ? val + suffix : 'N/A';
+    }
+
+    // ── Stats ─────────────────────────────────────────────────────────────────
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/stats');
+        if (!res.ok) throw new Error(res.statusText);
+        const s = await res.json();
+        document.getElementById('stat-total').textContent = s.total_listings ?? 0;
+        document.getElementById('stat-avg-price').textContent = formatPeso(s.avg_price);
+        document.getElementById('stat-avg-lot').textContent = formatSqm(s.avg_lot_sqm);
+        document.getElementById('stat-avg-ppsm').textContent = formatPeso(s.avg_price_per_sqm);
+      } catch (e) {
+        console.error('Stats load failed:', e);
+      }
+    }
+
+    // ── Build filter params ───────────────────────────────────────────────────
+    function buildParams(page) {
+      const params = new URLSearchParams();
+      const get = id => document.getElementById(id).value.trim();
+
+      if (get('f-min-price')) params.set('min_price', get('f-min-price'));
+      if (get('f-max-price')) params.set('max_price', get('f-max-price'));
+      if (get('f-min-lot'))   params.set('min_lot',   get('f-min-lot'));
+      if (get('f-bedrooms'))  params.set('bedrooms',  get('f-bedrooms'));
+      if (get('f-bathrooms')) params.set('bathrooms', get('f-bathrooms'));
+      if (document.getElementById('f-garage').checked) params.set('has_garage', 'true');
+      params.set('sort',  get('f-sort')  || 'price');
+      params.set('order', get('f-order') || 'asc');
+      params.set('limit', PAGE_SIZE);
+      params.set('page',  page);
+      return params;
+    }
+
+    // ── Render card ───────────────────────────────────────────────────────────
+    function renderCard(l) {
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-xl shadow card-hover cursor-pointer overflow-hidden flex flex-col';
+      card.onclick = () => window.open(l.url, '_blank');
+
+      const ppsm = l.price_per_sqm != null
+        ? `<span class="inline-block bg-green-100 text-green-700 text-xs font-semibold px-2 py-0.5 rounded">
+             ₱${Number(l.price_per_sqm).toLocaleString('en-PH', {maximumFractionDigits:0})}/sqm
+           </span>`
+        : '';
+
+      card.innerHTML = `
+        <div class="p-5 flex-1 flex flex-col gap-2">
+          <h3 class="font-semibold text-gray-800 text-sm leading-snug line-clamp-2">${l.title || 'Untitled'}</h3>
+          ${l.location ? `<p class="text-xs text-gray-400">📍 ${l.location}</p>` : ''}
+          <p class="text-green-700 font-bold text-lg mt-1">${formatPeso(l.price)}</p>
+          ${ppsm}
+          <div class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-gray-500">
+            <span>🏡 Lot: ${formatSqm(l.lot_area_sqm)}</span>
+            <span>🏢 Floor: ${formatSqm(l.floor_area_sqm)}</span>
+            <span>🛏 ${nullable(l.bedrooms)} bed</span>
+            <span>🚿 ${nullable(l.bathrooms)} bath</span>
+            ${l.garage > 0 ? `<span>🚗 ${l.garage} garage</span>` : ''}
+            ${l.property_type ? `<span class="col-span-2 text-gray-400">${l.property_type}</span>` : ''}
+          </div>
+        </div>
+        <div class="px-5 py-3 bg-gray-50 border-t text-xs text-green-600 font-medium hover:underline">
+          View on Lamudi →
+        </div>
+      `;
+      return card;
+    }
+
+    // ── Load listings ─────────────────────────────────────────────────────────
+    async function loadListings(page = 1) {
+      currentPage = page;
+      const grid     = document.getElementById('listings-grid');
+      const loading  = document.getElementById('loading');
+      const errBox   = document.getElementById('error-msg');
+      const empty    = document.getElementById('empty-state');
+      const pagDiv   = document.getElementById('pagination');
+
+      grid.innerHTML = '';
+      errBox.classList.add('hidden');
+      empty.classList.add('hidden');
+      pagDiv.classList.add('hidden');
+      loading.classList.remove('hidden');
+
+      try {
+        const params = buildParams(page);
+        const res = await fetch('/api/listings?' + params.toString());
+        if (!res.ok) throw new Error(`API error: ${res.status} ${res.statusText}`);
+        const listings = await res.json();
+
+        loading.classList.add('hidden');
+
+        if (!listings || listings.length === 0) {
+          empty.classList.remove('hidden');
+          return;
+        }
+
+        listings.forEach(l => grid.appendChild(renderCard(l)));
+
+        // Pagination — estimate total pages from result size
+        const hasMore = listings.length === PAGE_SIZE;
+        totalPages = hasMore ? page + 1 : page;
+
+        document.getElementById('page-info').textContent = `Page ${page}`;
+        document.getElementById('btn-prev').disabled = page <= 1;
+        document.getElementById('btn-next').disabled = !hasMore;
+        pagDiv.classList.remove('hidden');
+
+      } catch (e) {
+        loading.classList.add('hidden');
+        errBox.textContent = '⚠️ Failed to load listings: ' + e.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    // ── Events ────────────────────────────────────────────────────────────────
+    document.getElementById('btn-apply').addEventListener('click', () => loadListings(1));
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      if (currentPage > 1) loadListings(currentPage - 1);
+    });
+    document.getElementById('btn-next').addEventListener('click', () => loadListings(currentPage + 1));
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      ['f-min-price','f-max-price','f-min-lot'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('f-bedrooms').value = '';
+      document.getElementById('f-bathrooms').value = '';
+      document.getElementById('f-garage').checked = false;
+      document.getElementById('f-sort').value = 'price';
+      document.getElementById('f-order').value = 'asc';
+      loadListings(1);
+    });
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+    loadStats();
+    loadListings(1);
+  </script>
+</body>
+</html>

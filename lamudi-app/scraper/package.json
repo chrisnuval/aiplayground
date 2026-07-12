@@ -1,0 +1,17 @@
+{
+  "name": "lamudi-scraper",
+  "version": "1.0.0",
+  "description": "Lamudi property scraper for Pampanga",
+  "main": "index.js",
+  "scripts": {
+    "scrape": "node index.js",
+    "scrape:debug": "node index.js --debug"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "pg": "^8.11.3",
+    "puppeteer": "^22.0.0",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2"
+  }
+}
