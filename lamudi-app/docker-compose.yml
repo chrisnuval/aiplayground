@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: lamudi_postgres
+    environment:
+      POSTGRES_USER: lamudi_user
+      POSTGRES_PASSWORD: lamudi_password
+      POSTGRES_DB: lamudi_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lamudi_user -d lamudi_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  adminer:
+    image: adminer
+    container_name: lamudi_adminer
+    ports:
+      - "8090:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

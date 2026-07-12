@@ -1,0 +1,14 @@
+# Hive-generated files
+lamudi-app/scraper/node_modules/
+lamudi-app/scraper/debug-*.png
+lamudi-app/scraper/debug-*.html
+lamudi-app/.env
+lamudi-app/api
+
+# Go binaries
+*.exe
+*.out
+
+# Logs
+*.log
+logs/
